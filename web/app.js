@@ -1176,7 +1176,7 @@ $("timer-disattiva").addEventListener("click", () => {
 
 /* --------------------------------------------------------------- player */
 $("play").addEventListener("click", () => {
-  if (!audio.src) { if (stato.scaffali.length) /* avviaAutomatico disabilitato */; return; }
+  if (!audio.src) { if (stato.scaffali.length) return; }
   audio.paused ? audio.play() : audio.pause();
 });
 $("succ").addEventListener("click", successivo);
@@ -1227,7 +1227,7 @@ audio.addEventListener("seeked", aggiornaBarra);
 
 if (avvioEl) {
   const parte = () => {
-  if (!audio.src) { if (stato.scaffali.length) /* avviaAutomatico disabilitato */; return; }
+  if (!audio.src) { if (stato.scaffali.length) return; }
     audio.play().then(nascondiAvvio).catch(() => { /* resta la schermata */ });
   };
   avvioEl.addEventListener("click", parte);
