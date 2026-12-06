@@ -495,7 +495,6 @@ async function vistaHome() {
     stato.scaffali = dati.shelves.map((s) => s.items);
     mostra(dati.shelves.map((s, i) => sezione(s.title, griglia(s.items), i)).join(""));
     aggiornaCuori();
-      } catch (e) {
     mostra(`${segnale("Home non disponibile: " + e.message)}
       <button class="btn-grigio" id="btn-riprova">${tt("riprova")}</button>`);
     const b = $("btn-riprova");
