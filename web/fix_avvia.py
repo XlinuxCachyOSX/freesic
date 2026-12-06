@@ -37,3 +37,27 @@ else:
   print(repr(content[start:end]))
 else:
   print('No pattern found')
+"""
+
+with open('/tmp/opencode/freesic/web/app.js', 'w') as f:
+  f.write(content)
+
+# Also remove the call to avviaAutomatico() at line 498
+with open('/tmp/opencode/freesic/web/app.js', 'r') as f:
+  lines = f.readlines()
+
+# Find and remove the avviaAutomatico() call around line 498
+for i, line in enumerate(lines):
+  if 'avviaAutomatico()' in line and i > 490 and i < 510:
+
+[truncated]
+
+[tool result for call_b464be920435458eb83bce3f]</tool_result>```python
+  print(f'Removing line {i+1}: {line.strip()}')
+  lines[i] = ''
+  break
+
+with open('/tmp/opencode/freesic/web/app.js', 'w') as f:
+  f.writelines(lines)
+
+print('Done')
