@@ -495,8 +495,7 @@ async function vistaHome() {
     stato.scaffali = dati.shelves.map((s) => s.items);
     mostra(dati.shelves.map((s, i) => sezione(s.title, griglia(s.items), i)).join(""));
     aggiornaCuori();
-    avviaAutomatico();
-  } catch (e) {
+      } catch (e) {
     mostra(`${segnale("Home non disponibile: " + e.message)}
       <button class="btn-grigio" id="btn-riprova">${tt("riprova")}</button>`);
     const b = $("btn-riprova");
@@ -646,13 +645,9 @@ function mostraAvvio() { if (avvioEl) avvioEl.classList.remove("nascosto"); }
 function nascondiAvvio() { if (avvioEl) avvioEl.classList.add("nascosto"); }
 
 function avviaAutomatico() {
-  /* la musica parte da sola appena il sito si apre; se il browser la blocca
-     resta il pulsante "Fai partire la musica" */
-  if (audio.src || stato.indice >= 0) return;
-  const primo = stato.scaffali.flat().find((x) => x && x.videoId);
-  if (!primo) return;
-  avvia([primo], 0);
+  // Disabilitato: l'autoplay richiede un'interazione utente
 }
+
 
 function avvia(brani, indice) {
   const elenco = (brani || []).filter((b) => b && b.videoId);
