@@ -106,10 +106,16 @@ def _durata_secondi(testo):
 
 def _conta(testo):
     """'1,8 Mln riproduzioni' -> 1800000."""
-    m = re.search(r"([\d.,]+)\s*([KkMmBb])", (testo or "").replace(" ", " "))
+    m = re.search(r"([\d.,]+)\s*([KkMmBb])", (testo or "").replace(" ", " "))
     if not m:
         return None
-    numero = float(m.group(1).replace(".", "").replace(",", "."))
+    cifre = m.group(1).strip().rstrip(".,")
+    if not cifre or not any(c.isdigit() for c in cifre):
+        return None
+    try:
+        numero = float(cifre.replace(".", "").replace(",", "."))
+    except ValueError:
+        return None
     return int(numero * {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}[m.group(2).lower()])
 
 

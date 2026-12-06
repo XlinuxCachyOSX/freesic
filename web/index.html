@@ -2,99 +2,260 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FreeSic — player musicale senza pubblicità</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f8" media="(prefers-color-scheme: light)">
+<meta name="description" content="FreeSic: ascolta musica in streaming senza pubblicità, senza login e senza account. Ricerca, album, playlist e coda di riproduzione.">
+<meta name="color-scheme" content="dark light">
+<title>FreeSic — musica senza pubblicità</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff2d55'/%3E%3Cpath d='M26 44V18l18-4v22' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='45' r='6' fill='white'/%3E%3Ccircle cx='39' cy='40' r='6' fill='white'/%3E%3C/svg%3E">
+
+<!-- font di cortesia: se non arriva si usa il sistema, senza bloccare la pagina -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♪</text></svg>">
 </head>
 <body>
+
+<!-- ---------------- icone ---------------- -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 9.6 12 3l9 6.6V20a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 20z"/><path d="M9.2 21.6V13.4h5.6v8.2"/></symbol>
+  <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.6 20.6 16 16"/></symbol>
+  <symbol id="i-cuore" viewBox="0 0 24 24"><path d="M20.8 5.7a5.2 5.2 0 0 0-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21.9l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></symbol>
+  <symbol id="i-cuore-pieno" viewBox="0 0 24 24"><path d="M20.8 5.7a5.2 5.2 0 0 0-7.4 0L12 7.1l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21.9l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-chiudi" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.6 19.4 12 7.5 19.4z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6.6" y="4.6" width="4.2" height="14.8" rx="1.5"/><rect x="13.2" y="4.6" width="4.2" height="14.8" rx="1.5"/></symbol>
+  <symbol id="i-prec" viewBox="0 0 24 24"><path d="M18.5 19 9.6 12l8.9-7z"/><path d="M6 5.4v13.2"/></symbol>
+  <symbol id="i-succ" viewBox="0 0 24 24"><path d="M5.5 5 14.4 12 5.5 19z"/><path d="M18 5.4v13.2"/></symbol>
+  <symbol id="i-mescola" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2.4 21 6.4 17 10.4"/><path d="M3 11V9.4A3 3 0 0 1 6 6.4h15"/><path d="M7 21.6 3 17.6 7 13.6"/><path d="M21 13v1.6a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-loop1" viewBox="0 0 24 24"><path d="M17 2.4 21 6.4 17 10.4"/><path d="M3 11V9.4A3 3 0 0 1 6 6.4h15"/><path d="M7 21.6 3 17.6 7 13.6"/><path d="M21 13v1.6a3 3 0 0 1-3 3H3"/><path d="M11.6 10.6 13.2 9.9V15"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.6 5.4a9.2 9.2 0 0 1 0 13.2"/></symbol>
+  <symbol id="i-muto" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M16.4 9.6 21 14.2M21 9.6l-4.6 4.6"/></symbol>
+  <symbol id="i-coda" viewBox="0 0 24 24"><path d="M3 6h12M3 12h12M3 18h7"/><path d="M15.6 15.4 21.8 19l-6.2 3.6z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.6"/><path d="M12 9.8v3.9l2.6 1.6"/><path d="M9.4 2.4h5.2"/></symbol>
+  <symbol id="i-utente" viewBox="0 0 24 24"><path d="M20 21v-2.2A4.4 4.4 0 0 0 15.6 14.4H8.4A4.4 4.4 0 0 0 4 18.8V21"/><circle cx="12" cy="7.4" r="4.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5 9.2 17.3 4 12.1"/></symbol>
+  <symbol id="i-libreria" viewBox="0 0 24 24"><path d="M4 4.5v15M8.2 4.5v15"/><path d="M12 6 21 8.4l-3.4 11L8.6 17z"/></symbol>
+  <symbol id="i-freccia" viewBox="0 0 24 24"><path d="M9.5 5 16.5 12 9.5 19"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5"/><path d="M12 8.1h.01"/></symbol>
+</svg>
+
 <div class="app">
-  <aside class="sidebar">
+
+  <!-- ---------------- barra laterale ---------------- -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigazione">
     <div class="brand">
-      <span class="logo">▶</span><span>FreeSic</span>
-      <button id="tema" class="btn-tema" title="Cambia tema">☾</button> <button id="lingua" class="btn-tema" title="Language">EN</button>
+      <span class="logo"><svg class="ico" aria-hidden="true"><use href="#i-nota"></use></svg></span>
+      <span class="brand-testo">FreeSic</span>
+      <span class="brand-azioni">
+        <button id="lingua" class="btn-tondo" title="Language" aria-label="Cambia lingua">EN</button>
+        <button id="tema" class="btn-tondo" title="Cambia tema" aria-label="Cambia tema">
+          <svg class="ico ico-luna" aria-hidden="true"><use href="#i-luna"></use></svg>
+          <svg class="ico ico-sole" aria-hidden="true"><use href="#i-sole"></use></svg>
+        </button>
+      </span>
     </div>
+
     <nav class="menu">
-      <button class="nav-item attivo" data-view="home"><span class="ic">⌂</span>Home</button>
-      <button class="nav-item" data-view="search"><span class="ic">⌕</span>Ricerca</button>
+      <button class="nav-item attivo" data-view="home">
+        <span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-casa"></use></svg></span>
+        <span class="etichetta" data-tt="home">Home</span>
+      </button>
+      <button class="nav-item" data-view="search">
+        <span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cerca"></use></svg></span>
+        <span class="etichetta" data-tt="cerca">Ricerca</span>
+      </button>
       <button id="voce-piaciuta" class="nav-item" data-view="piaciuta">
-        <span class="ic">♥</span>Piaciuta
+        <span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-cuore"></use></svg></span>
+        <span class="etichetta" data-tt="piaciuta">Piaciuta</span>
       </button>
     </nav>
-    <div class="menu-titolo">La tua libreria</div>
+
+    <div class="menu-titolo" data-tt="libreria">La tua libreria</div>
     <div id="libreria" class="libreria">
-      <p class="vuoto">Le playlist che ascolti vengono salvate qui.</p>
+      <p class="vuoto vuoto-piccolo">Le playlist che ascolti vengono salvate qui.</p>
     </div>
-    <div class="menu-titolo">Ascoltati di recente</div>
-    <div id="cronologia" class="libreria"></div>
-    <div class="menu-titolo">Ricerche recenti</div>
+
+    <div class="menu-titolo" data-tt="recenti">Ascoltati di recente</div>
+    <div id="cronologia" class="lista-rapida"></div>
+
+    <div class="menu-titolo" data-tt="ricerche">Ricerche recenti</div>
     <div id="ricerche-recenti" class="liste-veloci"></div>
+
     <div class="account">
-      <button id="btn-account" class="btn-account">Accedi</button>
+      <button id="btn-account" class="btn-account">
+        <svg class="ico" aria-hidden="true"><use href="#i-utente"></use></svg>
+        <span>Accedi</span>
+      </button>
     </div>
   </aside>
 
+  <!-- ---------------- contenuto ---------------- -->
   <main class="contenuto">
     <header class="barra">
-      <button id="burger" class="burger" title="Menu">☰</button>
-      <form id="form-ricerca" class="ricerca">
-        <input id="q" type="search" placeholder="Cerca canzoni, album, artisti, playlist" autocomplete="off">
-        <button type="submit" title="Cerca">⌕</button>
+      <button id="burger" class="burger" title="Menu" aria-label="Apri il menu">
+        <svg class="ico" aria-hidden="true"><use href="#i-menu"></use></svg>
+      </button>
+
+      <form id="form-ricerca" class="ricerca" role="search">
+        <svg class="ico lente" aria-hidden="true"><use href="#i-cerca"></use></svg>
+        <input id="q" type="search" placeholder="Cerca canzoni, album, artisti, playlist" autocomplete="off"
+               spellcheck="false" aria-label="Cerca">
+        <button type="button" id="svuota" class="svuota nascosto" title="Cancella" aria-label="Cancella">
+          <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+        </button>
+        <button type="submit" class="lente-invio" title="Cerca" aria-label="Cerca">
+          <svg class="ico" aria-hidden="true"><use href="#i-freccia"></use></svg>
+        </button>
       </form>
+
       <div id="chips" class="chips"></div>
     </header>
-    <section id="vista" class="vista" data-swipe><p class="vuoto">Caricamento…</p></section>
+
+    <section id="vista" class="vista" data-swipe tabindex="-1">
+      <div class="scheletro-wrap" aria-hidden="true">
+        <div class="scheletro scheletro-titolo"></div>
+        <div class="scheletro-griglia">
+          <div class="scheletro"></div><div class="scheletro"></div><div class="scheletro"></div>
+          <div class="scheletro"></div><div class="scheletro"></div><div class="scheletro"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <aside id="coda" class="coda nascosto">
+  <!-- ---------------- coda di riproduzione ---------------- -->
+  <aside id="coda" class="coda" aria-label="Coda di riproduzione">
     <header class="coda-testa">
-      <strong>Coda di riproduzione</strong>
-      <button id="chiudi-coda" title="Chiudi">✕</button>
+      <div>
+        <strong>Coda di riproduzione</strong>
+        <span id="coda-conta" class="coda-conta">0 brani</span>
+      </div>
+      <div class="coda-azioni">
+        <button id="coda-svuota" class="btn-icona" title="Svuota la coda" aria-label="Svuota la coda">
+          <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+        </button>
+        <button id="chiudi-coda" class="btn-icona" title="Chiudi" aria-label="Chiudi la coda">
+          <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+        </button>
+      </div>
     </header>
     <ol id="lista-coda" class="lista-coda"></ol>
+    <p id="coda-vuota" class="vuoto vuoto-piccolo">La coda è vuota: avvia un brano per riempirla.</p>
   </aside>
 </div>
 
 <div id="velo" class="velo"></div>
 
-<footer class="player">
-  <div class="player-info">
-    <img id="copertina" alt="" class="copertina">
+<!-- ---------------- player ---------------- -->
+<footer class="player" aria-label="Lettore musicale">
+  <div class="player-info" data-swipe>
+    <div class="copertina-wrap">
+      <img id="copertina" alt="" class="copertina">
+      <span class="copertina-vinile"></span>
+    </div>
     <div class="testi">
       <div id="titolo-brano" class="titolo">—</div>
-      <div id="artista-brano" class="artista"></div>
+      <div id="artista-brano" class="artista">In attesa di un brano</div>
     </div>
+    <button id="btn-piace-player" class="btn-piace" data-piace="" title="Mi piace" aria-label="Mi piace">
+      <svg class="ico ico-cuore" aria-hidden="true"><use href="#i-cuore"></use></svg>
+      <svg class="ico ico-cuore-pieno" aria-hidden="true"><use href="#i-cuore-pieno"></use></svg>
+    </button>
   </div>
 
   <div class="player-centro">
     <div class="controlli">
-      <button id="mescola" title="Mescola coda">⇄</button>
-      <button id="prec" title="Precedente">⏮</button>
-      <button id="play" class="play" title="Riproduci">▶</button>
-      <button id="succ" title="Successivo">⏭</button>
-      <button id="btn-timer" title="Timer spegnimento">⏱</button>
+      <button id="mescola" class="btn-tasto" title="Mescola la coda" aria-label="Mescola la coda">
+        <svg class="ico" aria-hidden="true"><use href="#i-mescola"></use></svg>
+      </button>
+      <button id="prec" class="btn-tasto" title="Precedente" aria-label="Precedente">
+        <svg class="ico" aria-hidden="true"><use href="#i-prec"></use></svg>
+      </button>
+      <button id="play" class="play" title="Riproduci" aria-label="Riproduci">
+        <svg class="ico ico-play" aria-hidden="true"><use href="#i-play"></use></svg>
+        <svg class="ico ico-pausa" aria-hidden="true"><use href="#i-pausa"></use></svg>
+      </button>
+      <button id="succ" class="btn-tasto" title="Successivo" aria-label="Successivo">
+        <svg class="ico" aria-hidden="true"><use href="#i-succ"></use></svg>
+      </button>
+      <button id="btn-loop" class="btn-tasto" title="Riproduzione a loop" aria-label="Riproduzione a loop" data-modo="nessuno">
+        <svg class="ico ico-loop" aria-hidden="true"><use href="#i-loop"></use></svg>
+        <svg class="ico ico-loop1" aria-hidden="true"><use href="#i-loop1"></use></svg>
+        <span class="punto" aria-hidden="true"></span>
+        <span class="solo-testo" aria-hidden="true">↻</span>
+      </button>
     </div>
+
     <div class="barra-avanzamento">
       <span id="tempo-attuale" class="tempo">0:00</span>
-      <input id="seek" type="range" min="0" max="1000" value="0" step="1">
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Posizione di riproduzione">
       <span id="tempo-totale" class="tempo">0:00</span>
     </div>
   </div>
 
   <div class="player-destra">
-    <button id="btn-loop" title="Riproduzione a loop">↻</button>
-    <button id="btn-coda" title="Coda">≡</button>
-    <span class="ic-volume">🔊</span>
-    <input id="volume" type="range" min="0" max="100" value="100" step="1">
+    <button id="btn-timer" class="btn-tasto" title="Timer di spegnimento" aria-label="Timer di spegnimento">
+      <svg class="ico" aria-hidden="true"><use href="#i-timer"></use></svg>
+      <span id="timer-anzianita" class="timer-anzianita nascosto"></span>
+    </button>
+    <button id="btn-coda" class="btn-tasto" title="Coda" aria-label="Coda di riproduzione">
+      <svg class="ico" aria-hidden="true"><use href="#i-coda"></use></svg>
+    </button>
+    <div class="volume-box">
+      <button id="btn-volume" class="btn-tasto" title="Volume" aria-label="Metti in muto">
+        <svg class="ico ico-volume" aria-hidden="true"><use href="#i-volume"></use></svg>
+        <svg class="ico ico-muto" aria-hidden="true"><use href="#i-muto"></use></svg>
+      </button>
+      <input id="volume" type="range" min="0" max="100" value="100" step="1" aria-label="Volume">
+    </div>
   </div>
 </footer>
 
-<div id="modale" class="modale nascosto">
+<!-- ---------------- navigazione bassa (telefono) ---------------- -->
+<nav class="bottom-nav" aria-label="Navigazione rapida">
+  <button class="nav-item attivo" data-view="home">
+    <span class="bico"><svg class="ico" aria-hidden="true"><use href="#i-casa"></use></svg></span>
+    <span class="etichetta" data-tt="home">Home</span>
+  </button>
+  <button class="nav-item" data-view="search">
+    <span class="bico"><svg class="ico" aria-hidden="true"><use href="#i-cerca"></use></svg></span>
+    <span class="etichetta" data-tt="cerca">Ricerca</span>
+  </button>
+  <button class="nav-item" data-view="piaciuta">
+    <span class="bico"><svg class="ico" aria-hidden="true"><use href="#i-cuore"></use></svg></span>
+    <span class="etichetta" data-tt="piaciuta">Piaciuta</span>
+  </button>
+  <button class="nav-item" data-view="coda">
+    <span class="bico"><svg class="ico" aria-hidden="true"><use href="#i-coda"></use></svg></span>
+    <span class="etichetta" data-tt="coda">Coda</span>
+  </button>
+  <button class="nav-item" data-view="account">
+    <span class="bico"><svg class="ico" aria-hidden="true"><use href="#i-utente"></use></svg></span>
+    <span class="etichetta" data-tt="account">Account</span>
+  </button>
+</nav>
+
+<!-- ---------------- modale account ---------------- -->
+<div id="modale" class="modale nascosto" role="dialog" aria-modal="true" aria-labelledby="titolo-modale">
   <div class="modale-box">
-    <button id="chiudi-modale" class="chiudi-modale" title="Chiudi">✕</button>
-    <h2 id="titolo-modale">Accedi a FreeSic</h2>
+    <button id="chiudi-modale" class="chiudi-modale" title="Chiudi" aria-label="Chiudi">
+      <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+    </button>
+    <div class="modale-copertina">
+      <span class="logo logo-grande"><svg class="ico" aria-hidden="true"><use href="#i-nota"></use></svg></span>
+      <h2 id="titolo-modale">Accedi a FreeSic</h2>
+    </div>
     <p class="modale-testo">
-      L'account e' facoltativo e resta su questo computer: serve solo per mettere
+      L'account è facoltativo e resta su questo computer: serve solo per mettere
       "mi piace" ai brani e ritrovarli nella playlist <b>Piaciuta</b>.
     </p>
     <div class="modale-schede">
@@ -108,16 +269,43 @@
       <label> Password
         <input id="acc-password" type="password" autocomplete="current-password" required>
       </label>
-      <div id="acc-errore" class="modale-errore"></div>
+      <div id="acc-errore" class="modale-errore" role="alert"></div>
       <button type="submit" class="btn-rosso">Accedi</button>
     </form>
   </div>
 </div>
 
-<div id="avvio" class="avvio nascosto">
-  <div class="avvio-logo">▶</div>
-  <p class="avvio-testo">Fai partire la musica</p>
+<!-- ---------------- modale timer di spegnimento ---------------- -->
+<div id="modale-timer" class="modale nascosto" role="dialog" aria-modal="true" aria-labelledby="titolo-timer">
+  <div class="modale-box modale-piccola">
+    <button id="chiudi-timer" class="chiudi-modale" title="Chiudi" aria-label="Chiudi">
+      <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+    </button>
+    <div class="modale-copertina">
+      <span class="logo logo-grande"><svg class="ico" aria-hidden="true"><use href="#i-timer"></use></svg></span>
+      <h2 id="titolo-timer">Timer di spegnimento</h2>
+    </div>
+    <p class="modale-testo">La musica si ferma da sola quando il tempo finisce.</p>
+    <div class="timer-opzioni">
+      <button class="chip" data-minuti="10">10 min</button>
+      <button class="chip" data-minuti="20">20 min</button>
+      <button class="chip" data-minuti="30">30 min</button>
+      <button class="chip" data-minuti="45">45 min</button>
+      <button class="chip" data-minuti="60">1 ora</button>
+      <button class="chip" data-minuti="90">1,5 ora</button>
+    </div>
+    <div id="timer-stato" class="timer-stato">Nessun timer attivo</div>
+    <button id="timer-disattiva" class="btn-grigio btn-largo">Disattiva il timer</button>
+  </div>
 </div>
+
+<!-- ---------------- avvio automatico bloccato dal browser ---------------- -->
+<div id="avvio" class="avvio nascosto" role="button" tabindex="0">
+  <span class="avvio-logo"><svg class="ico" aria-hidden="true"><use href="#i-play"></use></svg></span>
+  <span class="avvio-testo">Fai partire la musica</span>
+</div>
+
+<div id="avvisi" class="avvisi" aria-live="polite"></div>
 
 <audio id="audio" preload="none"></audio>
 <script src="/app.js"></script>
