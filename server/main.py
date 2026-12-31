@@ -202,7 +202,7 @@ async def stream(video_id: str, request: Request):
     uscita = {
         "Content-Type": info["mime"],
         "Accept-Ranges": "bytes",
-        "Cache-Control": "public, max-age=600",
+        "Cache-Control": "no-store",
         "X-Accel-Buffering": "no",
     }
     for chiave in ("content-range", "content-length"):

@@ -677,7 +677,8 @@ function suona(indice) {
   if (indice < 0 || indice >= stato.coda.length) return;
   const b = stato.coda[indice];
   stato.indice = indice;
-  audio.src = `/api/stream/${encodeURIComponent(b.videoId)}`;
+  audio.src = `/api/stream/${encodeURIComponent(b.videoId)}?_=${Date.now()}`;
+  audio.load();
   const p = audio.play();
   if (p && p.catch) p.catch((e) => {
     if (e && e.name === "NotAllowedError") { mostraAvvio(); return; }
