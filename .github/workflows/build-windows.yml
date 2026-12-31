@@ -1,0 +1,53 @@
+name: Build FreeSic Windows EXE
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload FreeSic.exe to"
+        required: true
+        default: "v1.3.6"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "launcher_win.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build FreeSic.exe
+        run: |
+          pyinstaller --onefile --name FreeSic `
+            --add-data "web;web" `
+            --add-data "server;server" `
+            --hidden-import uvicorn.logging `
+            --hidden-import uvicorn.loops.auto `
+            --hidden-import uvicorn.protocols.http.auto `
+            --hidden-import uvicorn.protocols.websockets.auto `
+            --hidden-import uvicorn.lifespan.on `
+            launcher_win.py
+
+      - name: Upload FreeSic.exe to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || 'v1.3.6' }}
+        shell: bash
+        run: |
+          gh release upload "$TAG" dist/FreeSic.exe --clobber
+          gh release delete-asset "$TAG" FreeSic-windows.zip -y 2>/dev/null || true
