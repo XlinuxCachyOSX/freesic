@@ -143,15 +143,7 @@ async def track(video_id: str):
 async def stream(video_id: str, request: Request):
     """Invia l'audio al browser; supporta Range per la ricerca (seek)."""
     vid = _valida_video_id(video_id)
-    try:
-        info = await asyncio.to_thread(audio.resolve, vid)
-    except audio.AudioError as e:
-        raise HTTPException(status_code=502, detail=str(e))
-
-    headers = {"User-Agent": UA, "Accept": "*/*"}
     richiesta = request.headers.get("range")
-    if richiesta:
-        headers["Range"] = richiesta
 
     client = _http_client
     chiudi_client = False
@@ -159,12 +151,36 @@ async def stream(video_id: str, request: Request):
         client = httpx.AsyncClient(follow_redirects=True, timeout=httpx.Timeout(30.0, read=60.0))
         chiudi_client = True
 
-    try:
-        risposta = await client.send(client.build_request("GET", info["url"], headers=headers), stream=True)
-    except httpx.HTTPError as e:
-        if chiudi_client:
-            await client.aclose()
-        raise HTTPException(status_code=502, detail=f"stream non raggiungibile: {e}")
+    risposta = None
+    info = None
+    for tentativo in range(2):
+        try:
+            info = await asyncio.to_thread(audio.resolve, vid, tentativo > 0)
+        except audio.AudioError as e:
+            if chiudi_client:
+                await client.aclose()
+            raise HTTPException(status_code=502, detail=str(e))
+
+        # Usa esattamente gli header di yt-dlp (User-Agent, Referer, ecc.) per evitare 403
+        headers = dict(info.get("headers") or {})
+        headers.setdefault("User-Agent", UA)
+        headers.setdefault("Accept", "*/*")
+        if richiesta:
+            headers["Range"] = richiesta
+
+        try:
+            risposta = await client.send(
+                client.build_request("GET", info["url"], headers=headers), stream=True
+            )
+        except httpx.HTTPError as e:
+            if chiudi_client:
+                await client.aclose()
+            raise HTTPException(status_code=502, detail=f"stream non raggiungibile: {e}")
+
+        if risposta.status_code == 403 and tentativo == 0:
+            await risposta.aclose()
+            continue
+        break
 
     async def genera():
         try:
