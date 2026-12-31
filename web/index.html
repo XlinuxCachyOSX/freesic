@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/style.css?v=1.3.4">
+<link rel="stylesheet" href="/style.css?v=1.3.5">
 </head>
 <body>
 
@@ -50,6 +50,7 @@
   <symbol id="i-stile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.4"/><circle cx="14" cy="8.5" r="1.4"/><circle cx="16" cy="13" r="1.4"/><path d="M12 21a3 3 0 0 1-2.6-4.5c.6-1 2.6-1.5 2.6-1.5"/></symbol>
 </svg>
 
+<div id="sfondo-arte" class="sfondo-arte" aria-hidden="true"></div>
 <div class="app">
 
   <!-- ---------------- barra laterale ---------------- -->
@@ -306,6 +307,49 @@
   </div>
 </div>
 
+<!-- ---------------- overlay Now Playing (stile Apple Music) ---------------- -->
+<div id="overlay-now" class="overlay-now nascosto" role="dialog" aria-modal="true" aria-label="In riproduzione">
+  <div id="now-bg" class="now-bg" aria-hidden="true"></div>
+  <button id="chiudi-now" class="chiudi-now" title="Chiudi" aria-label="Chiudi">
+    <svg class="ico" aria-hidden="true"><use href="#i-chiudi"></use></svg>
+  </button>
+  <div class="now-corpo">
+    <div class="now-cover-wrap">
+      <img id="now-copertina" alt="" class="now-copertina">
+    </div>
+    <div class="now-info">
+      <h2 id="now-titolo" class="now-titolo">—</h2>
+      <p id="now-artista" class="now-artista">In attesa di un brano</p>
+      <p id="now-album" class="now-album"></p>
+    </div>
+    <div class="now-seek-wrap">
+      <input id="now-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Posizione di riproduzione">
+      <div class="now-tempi">
+        <span id="now-t-att">0:00</span>
+        <span id="now-t-tot">0:00</span>
+      </div>
+    </div>
+    <div class="now-controlli">
+      <button id="now-mescola" class="btn-tasto" title="Mescola" aria-label="Mescola">
+        <svg class="ico" aria-hidden="true"><use href="#i-mescola"></use></svg>
+      </button>
+      <button id="now-prec" class="btn-tasto" title="Precedente" aria-label="Precedente">
+        <svg class="ico" aria-hidden="true"><use href="#i-prec"></use></svg>
+      </button>
+      <button id="now-play" class="play now-play" title="Riproduci" aria-label="Riproduci">
+        <svg class="ico ico-play" aria-hidden="true"><use href="#i-play"></use></svg>
+        <svg class="ico ico-pausa" aria-hidden="true"><use href="#i-pausa"></use></svg>
+      </button>
+      <button id="now-succ" class="btn-tasto" title="Successivo" aria-label="Successivo">
+        <svg class="ico" aria-hidden="true"><use href="#i-succ"></use></svg>
+      </button>
+      <button id="now-loop" class="btn-tasto" title="Loop" aria-label="Loop">
+        <svg class="ico" aria-hidden="true"><use href="#i-loop"></use></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ---------------- modale scelta stile ---------------- -->
 <div id="modale-stile" class="modale nascosto" role="dialog" aria-modal="true" aria-labelledby="titolo-stile">
   <div class="modale-box modale-stile-box">
@@ -330,6 +374,6 @@
 <div id="avvisi" class="avvisi" aria-live="polite"></div>
 
 <audio id="audio" preload="none"></audio>
-<script src="/app.js?v=1.3.4"></script>
+<script src="/app.js?v=1.3.5"></script>
 </body>
 </html>

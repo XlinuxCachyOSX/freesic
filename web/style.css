@@ -2003,3 +2003,250 @@ body::after {
 :root[data-stile="mono"][data-tema="chiaro"] .btn-stile-barra:hover {
   color: #fafafa;
 }
+
+/* =========================================================================
+   18. Sfondo arte dinamico, Now Playing overlay & 4 nuovi stili (12 totali)
+   ========================================================================= */
+
+.sfondo-arte {
+  position: fixed;
+  inset: -10%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(85px) saturate(165%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 1.1s ease, background-image .8s ease;
+}
+:root[data-tema="chiaro"] .sfondo-arte {
+  filter: blur(95px) saturate(135%) brightness(1.35);
+}
+
+.app { position: relative; z-index: 1; }
+.player-info { cursor: pointer; }
+
+/* Glossy mini swatch inside style picker */
+.stile-swatch {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: end start;
+  padding: 5px;
+}
+.stile-swatch i {
+  display: block;
+  width: 14px;
+  height: 5px;
+  border-radius: 99px;
+  opacity: .92;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+/* Specular hover sheen on cards */
+.card .miniatura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .20) 0%, transparent 45%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s var(--ez);
+}
+.card:hover .miniatura::after { opacity: 1; }
+
+/* Fullscreen Now Playing Overlay */
+.overlay-now {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 28px 22px;
+  background: rgba(8, 8, 12, .72);
+  backdrop-filter: blur(42px) saturate(190%);
+  -webkit-backdrop-filter: blur(42px) saturate(190%);
+  opacity: 0;
+  transform: translateY(24px) scale(.985);
+  transition: opacity .28s var(--ez), transform .34s var(--ez);
+}
+.overlay-now.aperto { opacity: 1; transform: none; }
+:root[data-tema="chiaro"] .overlay-now { background: rgba(248, 248, 252, .80); }
+
+.now-bg {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center;
+  filter: blur(95px) saturate(190%) brightness(.65);
+  opacity: .6;
+  z-index: 0;
+  pointer-events: none;
+}
+:root[data-tema="chiaro"] .now-bg { filter: blur(95px) saturate(140%) brightness(1.25); opacity: .45; }
+
+.chiudi-now {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sopra);
+  border: 1px solid var(--bordo2);
+  color: var(--testo);
+  backdrop-filter: blur(16px);
+  transition: transform .22s var(--ez), background .2s;
+}
+.chiudi-now:hover { transform: scale(1.08); background: var(--accent); color: #fff; border-color: transparent; }
+
+.now-corpo {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.now-cover-wrap {
+  width: min(320px, 76vw);
+  aspect-ratio: 1;
+}
+.now-copertina {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .58);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transform: scale(.93);
+  transition: transform .55s var(--ez), box-shadow .55s var(--ez);
+}
+.now-copertina.suona {
+  transform: scale(1);
+  box-shadow: 0 34px 84px rgba(0, 0, 0, .68);
+}
+
+.now-info { width: 100%; }
+.now-titolo {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.now-artista { margin: 6px 0 0; font-size: 16px; color: var(--accent); font-weight: 600; }
+.now-album { margin: 3px 0 0; font-size: 13px; color: var(--grigio); }
+
+.now-seek-wrap { width: 100%; }
+.now-seek-wrap input[type=range] { width: 100%; }
+.now-tempi {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--grigio);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.now-controlli {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.now-play {
+  width: 66px;
+  height: 66px;
+  background: var(--testo);
+  color: var(--sfondo);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .38);
+}
+.now-play .ico { width: 28px; height: 28px; }
+
+/* ---------- Nuove personalità visive ---------- */
+
+/* 9. Tidal HiFi */
+:root[data-stile="tidal"] {
+  --sfondo: #000000;
+  --sfondo2: rgba(12, 16, 18, .88);
+  --pannello: rgba(16, 20, 24, .90);
+  --pannello2: rgba(24, 34, 40, .92);
+  --accent: #00ffff;
+  --accent2: #0ea5e9;
+  --accent-morbido: rgba(0, 255, 255, .14);
+  --grad: linear-gradient(135deg, #00ffff 0%, #0ea5e9 100%);
+  --velo: rgba(6, 10, 14, .82);
+}
+:root[data-stile="tidal"] .card .miniatura img,
+:root[data-stile="tidal"] .btn-rosso { border-radius: 4px; }
+:root[data-stile="tidal"] .logo,
+:root[data-stile="tidal"] .btn-rosso,
+:root[data-stile="tidal"] .stile-check,
+:root[data-stile="tidal"] .chip.attivo { color: #000; }
+
+/* 10. SoundCloud */
+:root[data-stile="soundcloud"] {
+  --sfondo: #111111;
+  --sfondo2: rgba(24, 20, 18, .86);
+  --pannello: rgba(30, 24, 20, .88);
+  --pannello2: rgba(46, 36, 28, .90);
+  --accent: #ff5500;
+  --accent2: #ff8800;
+  --accent-morbido: rgba(255, 85, 0, .16);
+  --grad: linear-gradient(135deg, #ff5500 0%, #ff8800 100%);
+  --velo: rgba(20, 16, 14, .80);
+}
+
+/* 11. Aurora */
+:root[data-stile="aurora"] {
+  --sfondo: #050c12;
+  --sfondo2: rgba(8, 22, 30, .68);
+  --pannello: rgba(12, 28, 38, .72);
+  --pannello2: rgba(22, 46, 62, .76);
+  --accent: #2dd4bf;
+  --accent2: #a855f7;
+  --accent-morbido: rgba(45, 212, 191, .16);
+  --grad: linear-gradient(135deg, #2dd4bf 0%, #a855f7 100%);
+  --velo: rgba(8, 20, 30, .66);
+}
+:root[data-stile="aurora"] .card .miniatura img { border-radius: 16px; }
+
+/* 12. Cyberpunk */
+:root[data-stile="cyberpunk"] {
+  --sfondo: #090514;
+  --sfondo2: rgba(20, 10, 36, .74);
+  --pannello: rgba(26, 12, 48, .78);
+  --pannello2: rgba(42, 20, 72, .82);
+  --accent: #f0abfc;
+  --accent2: #22d3ee;
+  --accent-morbido: rgba(240, 171, 252, .18);
+  --grad: linear-gradient(135deg, #f0abfc 0%, #22d3ee 100%);
+  --velo: rgba(16, 8, 32, .72);
+}
+:root[data-stile="cyberpunk"] .logo,
+:root[data-stile="cyberpunk"] .btn-rosso,
+:root[data-stile="cyberpunk"] .stile-check,
+:root[data-stile="cyberpunk"] .chip.attivo { color: #090514; }
+:root[data-stile="cyberpunk"] .player {
+  border-color: rgba(240, 171, 252, .35);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .55), 0 0 28px rgba(34, 211, 238, .12);
+}
+
+/* Modalità chiara per i 4 nuovi stili */
+:root[data-stile="tidal"][data-tema="chiaro"] { --accent: #0284c7; --accent-morbido: rgba(2, 132, 199, .12); }
+:root[data-stile="soundcloud"][data-tema="chiaro"] { --accent: #e04800; --accent-morbido: rgba(224, 72, 0, .11); }
+:root[data-stile="aurora"][data-tema="chiaro"] { --accent: #0d9488; --accent-morbido: rgba(13, 148, 136, .12); }
+:root[data-stile="cyberpunk"][data-tema="chiaro"] { --accent: #a21caf; --accent-morbido: rgba(162, 28, 175, .12); }
+
+/* Spotify / YT Music radii */
+:root[data-stile="spotify"] .card .miniatura img { border-radius: 8px; }
+:root[data-stile="ytmusic"] .card .miniatura img { border-radius: 6px; }
+:root[data-stile="rosegold"] .card .miniatura img { border-radius: 18px; }

@@ -850,6 +850,8 @@ function aggiornaPlayer(b) {
   if (b.title) {
     document.title = b.artist ? `${b.title} · ${b.artist} — FreeSic` : `${b.title} — FreeSic`;
   }
+  aggiornaSfondoArte(b.thumbnail);
+  aggiornaOverlayNow(b);
   const cuore = $("btn-piace-player");
   if (cuore) { cuore.dataset.piace = b.videoId || ""; cuore.classList.remove("nascosto"); }
   aggiornaCuori();
@@ -879,6 +881,15 @@ function aggiornaBarra() {
   }
   const ta = $("tempo-attuale");
   if (ta) ta.textContent = tempo(audio.currentTime);
+  const nSeek = $("now-seek");
+  if (nSeek) {
+    nSeek.value = String(Math.round(pct * 10));
+    nSeek.style.setProperty("--p", pct.toFixed(2) + "%");
+  }
+  const nAtt = $("now-t-att");
+  if (nAtt) nAtt.textContent = tempo(audio.currentTime);
+  const nTot = $("now-t-tot");
+  if (nTot && d) nTot.textContent = tempo(d);
 }
 
 /* il tempo corre liscio: un fotogramma alla volta invece dei 4 al secondo
@@ -1400,14 +1411,18 @@ if ($("lingua")) {
 
 /* -------------------------------------------------------------- stile */
 const STILI = [
-  { id: "apple", nome: "Apple Music", sub: "Liquid Glass · #fa2d48", c1: "#fa2d48", c2: "#1c1c1e", bg: "#000000" },
-  { id: "spotify", nome: "Spotify", sub: "Vibrant Green · #1db954", c1: "#1db954", c2: "#181818", bg: "#121212" },
-  { id: "ytmusic", nome: "YouTube Music", sub: "Classic Red · #ff0000", c1: "#ff0000", c2: "#141414", bg: "#030303" },
-  { id: "midnight", nome: "Midnight Glass", sub: "Cyan & Indigo · #38bdf8", c1: "#38bdf8", c2: "#6366f1", bg: "#060918" },
-  { id: "rosegold", nome: "Rose Gold", sub: "Warm Rose · #f472b6", c1: "#f472b6", c2: "#fb7185", bg: "#140d12" },
-  { id: "emerald", nome: "Emerald", sub: "Deep Forest · #10b981", c1: "#10b981", c2: "#06b6d4", bg: "#071311" },
-  { id: "sunset", nome: "Sunset", sub: "Amber Coral · #fb923c", c1: "#fb923c", c2: "#f43f5e", bg: "#130b0a" },
-  { id: "mono", nome: "Monochrome", sub: "Pure B&W Minimal", c1: "#f5f5f7", c2: "#52525b", bg: "#09090b" },
+  { id: "apple", nome: "Apple Music", sub: "Liquid Glass · SF Pro", c1: "#fa2d48", c2: "#2c161b", bg: "#000000" },
+  { id: "spotify", nome: "Spotify", sub: "Vibrant Green · Pill UI", c1: "#1db954", c2: "#181818", bg: "#121212" },
+  { id: "ytmusic", nome: "YouTube Music", sub: "Pure OLED · Red", c1: "#ff0000", c2: "#181818", bg: "#030303" },
+  { id: "tidal", nome: "Tidal HiFi", sub: "Studio Cyan · Sharp", c1: "#00ffff", c2: "#0a2024", bg: "#000000" },
+  { id: "soundcloud", nome: "SoundCloud", sub: "Waveform Orange", c1: "#ff5500", c2: "#2a1408", bg: "#111111" },
+  { id: "midnight", nome: "Midnight Glass", sub: "Heavy Frosted Indigo", c1: "#38bdf8", c2: "#6366f1", bg: "#050814" },
+  { id: "aurora", nome: "Aurora", sub: "Teal & Violet Mesh", c1: "#2dd4bf", c2: "#a855f7", bg: "#050c12" },
+  { id: "rosegold", nome: "Rose Gold", sub: "Warm Velvet Rose", c1: "#f472b6", c2: "#fb7185", bg: "#120b10" },
+  { id: "emerald", nome: "Emerald", sub: "Deep Forest Glass", c1: "#10b981", c2: "#06b6d4", bg: "#061210" },
+  { id: "sunset", nome: "Sunset", sub: "Amber & Coral Glow", c1: "#fb923c", c2: "#f43f5e", bg: "#130a08" },
+  { id: "cyberpunk", nome: "Cyberpunk", sub: "Neon Magenta & Cyan", c1: "#f0abfc", c2: "#22d3ee", bg: "#090514" },
+  { id: "mono", nome: "Monochrome", sub: "Pure B&W Gallery", c1: "#f5f5f7", c2: "#52525b", bg: "#09090b" },
 ];
 
 function stileSalvato() {
@@ -1421,7 +1436,9 @@ function disegnaGrigliaStili() {
   const attivo = document.documentElement.dataset.stile || "apple";
   g.innerHTML = STILI.map((s) => `
     <button type="button" class="stile-card ${s.id === attivo ? "attivo" : ""}" data-stile-id="${s.id}">
-      <span class="stile-swatch" style="background:linear-gradient(135deg, ${s.c1} 0%, ${s.c2} 55%, ${s.bg} 100%);"></span>
+      <span class="stile-swatch" style="background:linear-gradient(135deg, ${s.c1} 0%, ${s.c2} 55%, ${s.bg} 100%);">
+        <i style="background:${s.c1};"></i>
+      </span>
       <span class="stile-meta">
         <strong>${esc(s.nome)}</strong>
         <small>${esc(s.sub)}</small>
@@ -1457,6 +1474,82 @@ if ($("chiudi-stile")) $("chiudi-stile").addEventListener("click", () => chiudiM
 document.addEventListener("click", (e) => {
   const sc = e.target.closest("[data-stile-id]");
   if (sc) applicaStile(sc.dataset.stileId, false);
+});
+
+/* ------------------------------------------- sfondo arte & Now Playing */
+function aggiornaSfondoArte(thumb) {
+  const el = $("sfondo-arte");
+  const nbg = $("now-bg");
+  if (!thumb) {
+    if (el) el.style.opacity = "0";
+    return;
+  }
+  const url = `url("/api/image?u=${encodeURIComponent(thumb)}")`;
+  if (el) {
+    el.style.backgroundImage = url;
+    el.style.opacity = "0.28";
+  }
+  if (nbg) nbg.style.backgroundImage = url;
+}
+
+function aggiornaOverlayNow(b) {
+  if (!b) return;
+  const cov = $("now-copertina");
+  if (cov && b.thumbnail) cov.src = `/api/image?u=${encodeURIComponent(b.thumbnail)}`;
+  const nt = $("now-titolo");
+  if (nt) nt.textContent = b.title || "—";
+  const na = $("now-artista");
+  if (na) na.textContent = b.artist || "";
+  const nal = $("now-album");
+  if (nal) nal.textContent = b.album || "";
+  const ntot = $("now-t-tot");
+  if (ntot) ntot.textContent = tempo(b.duration || 0);
+}
+
+function apriOverlayNow() {
+  const o = $("overlay-now");
+  if (!o || !stato.coda.length) return;
+  aggiornaOverlayNow(stato.coda[stato.indice]);
+  const np = $("now-play");
+  if (np) np.classList.toggle("suona", !audio.paused);
+  o.classList.remove("nascosto");
+  requestAnimationFrame(() => o.classList.add("aperto"));
+}
+
+function chiudiOverlayNow() {
+  const o = $("overlay-now");
+  if (!o) return;
+  o.classList.remove("aperto");
+  setTimeout(() => o.classList.add("nascosto"), 260);
+}
+
+const _pInfo = document.querySelector(".player-info");
+if (_pInfo) {
+  _pInfo.addEventListener("click", (e) => {
+    if (e.target.closest("[data-piace]")) return;
+    apriOverlayNow();
+  });
+}
+if ($("chiudi-now")) $("chiudi-now").addEventListener("click", chiudiOverlayNow);
+if ($("now-play")) $("now-play").addEventListener("click", () => $("play").click());
+if ($("now-prec")) $("now-prec").addEventListener("click", precedente);
+if ($("now-succ")) $("now-succ").addEventListener("click", successivo);
+if ($("now-mescola")) $("now-mescola").addEventListener("click", alternaMescola);
+if ($("now-loop")) $("now-loop").addEventListener("click", cambiaLoop);
+if ($("now-seek")) $("now-seek").addEventListener("input", (e) => {
+  if (audio.duration) audio.currentTime = (e.target.value / 1000) * audio.duration;
+  aggiornaBarra();
+});
+audio.addEventListener("play", () => {
+  if ($("now-play")) $("now-play").classList.add("suona");
+  if ($("now-copertina")) $("now-copertina").classList.add("suona");
+});
+audio.addEventListener("pause", () => {
+  if ($("now-play")) $("now-play").classList.remove("suona");
+  if ($("now-copertina")) $("now-copertina").classList.remove("suona");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") chiudiOverlayNow();
 });
 
 /* ------------------------------------------------------------------ avvio */
