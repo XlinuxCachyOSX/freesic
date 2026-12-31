@@ -13,7 +13,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
 DEST = BASE / "dist"
-VERSIONE = "1.3.1"
+VERSIONE = "1.3.6"
 
 CONTENUTI = [
     "server",
