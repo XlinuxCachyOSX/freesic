@@ -153,9 +153,15 @@ async def stream(video_id: str, request: Request):
 
     risposta = None
     info = None
-    for tentativo in range(2):
+    formati = (None, None, "bestaudio[ext=webm]/bestaudio/best")
+    for tentativo, formato in enumerate(formati):
         try:
-            info = await asyncio.to_thread(audio.resolve, vid, tentativo > 0)
+            if formato:
+                info = await asyncio.to_thread(audio.resolve, vid, True, formato)
+            elif tentativo > 0:
+                info = await asyncio.to_thread(audio.resolve, vid, True)
+            else:
+                info = await asyncio.to_thread(audio.resolve, vid)
         except audio.AudioError as e:
             if chiudi_client:
                 await client.aclose()
@@ -177,7 +183,7 @@ async def stream(video_id: str, request: Request):
                 await client.aclose()
             raise HTTPException(status_code=502, detail=f"stream non raggiungibile: {e}")
 
-        if risposta.status_code == 403 and tentativo == 0:
+        if risposta.status_code == 403 and tentativo < len(formati) - 1:
             await risposta.aclose()
             continue
         break

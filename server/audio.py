@@ -55,7 +55,7 @@ def _estrai(info):
     }
 
 
-def resolve(video_id, force=False):
+def resolve(video_id, force=False, formato=None):
     """Restituisce {url, mime, ...} per lo stream audio di un video.
 
     Il risultato viene messo in cache: gli URL di googlevideo valgono per ore,
@@ -64,8 +64,9 @@ def resolve(video_id, force=False):
     video_id = video_id.strip()
     if not video_id:
         raise AudioError("id mancante")
+    chiave = f"{video_id}|{formato}" if formato else video_id
     if not force:
-        in_cache = _cache.get(video_id)
+        in_cache = _cache.get(chiave)
         if in_cache:
             return in_cache
 
@@ -74,12 +75,16 @@ def resolve(video_id, force=False):
     except ImportError as e:
         raise AudioError("yt-dlp non installato: pip install -r requirements.txt") from e
 
+    opzioni = dict(_OPZIONI)
+    if formato:
+        opzioni["format"] = formato
+
     with _lock_per_video(video_id):
         if not force:
-            in_cache = _cache.get(video_id)
+            in_cache = _cache.get(chiave)
             if in_cache:
                 return in_cache
-        with yt_dlp.YoutubeDL(_OPZIONI) as ydl:
+        with yt_dlp.YoutubeDL(opzioni) as ydl:
             try:
                 info = ydl.extract_info(f"https://music.youtube.com/watch?v={video_id}",
                                         download=False)
@@ -92,7 +97,9 @@ def resolve(video_id, force=False):
             info = voci[0]
 
         dato = _estrai(info)
-        _cache.set(video_id, dato)
+        _cache.set(chiave, dato)
+        if not formato:
+            _cache.set(video_id, dato)
         return dato
 
 
