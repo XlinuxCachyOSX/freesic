@@ -106,7 +106,7 @@ public final class Server extends NanoHTTPD {
             return json(Response.Status.OK, new JSONObject()
                     .put("ok", true)
                     .put("servizio", "FreeSic Android")
-                    .put("versione", "1.3.2"));
+                    .put("versione", "1.3.3"));
         }
         if (uri.equals("/api/home")) {
             return json(Response.Status.OK, Api.home());

@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.3.2",
+  "versionCode": 8,
+  "versionName": "1.3.3",
   "url": "https://github.com/XlinuxCachyOSX/freesic/releases/download/v1.0.0/FreeSic.apk",
-  "note": "Fix blocco Home (app.js), precaricamento brano successivo, titolo scheda dinamico, nuove scorciatoie, timeout rete e sicurezza /api/image su Android e PC."
+  "note": "Nuovo design stile Apple Music / Liquid Glass (sidebar e player in vetro satinato, accento Apple Music #fa2d48, card e controlli puliti, tema chiaro e scuro) per PC e Android."
 }
