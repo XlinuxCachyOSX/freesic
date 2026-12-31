@@ -10,17 +10,31 @@ class AudioError(RuntimeError):
     """Errore durante la risoluzione di uno stream audio."""
 
 
-_cache = TTLCache(ttl=240.0, maxsize=256)
-_lock = threading.Lock()
+_cache = TTLCache(ttl=1800.0, maxsize=256)
+_meta_lock = threading.Lock()
+_locks_video: dict[str, threading.Lock] = {}
 
 _OPZIONI = {
     "quiet": True,
     "no_warnings": True,
     "noplaylist": True,
     "skip_download": True,
+    "socket_timeout": 15,
+    "retries": 2,
     "format": "bestaudio[ext=m4a]/bestaudio/best",
     "http_headers": {"User-Agent": UA},
 }
+
+
+def _lock_per_video(video_id: str) -> threading.Lock:
+    with _meta_lock:
+        if len(_locks_video) > 512:
+            _locks_video.clear()
+        lock = _locks_video.get(video_id)
+        if lock is None:
+            lock = threading.Lock()
+            _locks_video[video_id] = lock
+        return lock
 
 
 def _estrai(info):
@@ -60,22 +74,26 @@ def resolve(video_id, force=False):
     except ImportError as e:
         raise AudioError("yt-dlp non installato: pip install -r requirements.txt") from e
 
-    with _lock:
+    with _lock_per_video(video_id):
+        if not force:
+            in_cache = _cache.get(video_id)
+            if in_cache:
+                return in_cache
         with yt_dlp.YoutubeDL(_OPZIONI) as ydl:
             try:
                 info = ydl.extract_info(f"https://music.youtube.com/watch?v={video_id}",
                                         download=False)
             except Exception as e:
                 raise AudioError(f"risoluzione fallita: {e}") from e
-    if info.get("_type") == "playlist":
-        voci = [e for e in (info.get("entries") or []) if e]
-        if not voci:
-            raise AudioError("playlist vuota")
-        info = voci[0]
+        if info.get("_type") == "playlist":
+            voci = [e for e in (info.get("entries") or []) if e]
+            if not voci:
+                raise AudioError("playlist vuota")
+            info = voci[0]
 
-    dato = _estrai(info)
-    _cache.set(video_id, dato)
-    return dato
+        dato = _estrai(info)
+        _cache.set(video_id, dato)
+        return dato
 
 
 _SUFFISSI = (
@@ -83,8 +101,6 @@ _SUFFISSI = (
     "official visualizer", "music video", "lyric video", "lyrics", "audio", "visualizer",
     "hd", "hq", "4k", "mv", "m/v", "full album", "explicit", "remastered",
 )
-
-_TITOLO_SEP = re.compile(r"\s+[-–—]\s+")
 
 
 def _split_artista(testo):

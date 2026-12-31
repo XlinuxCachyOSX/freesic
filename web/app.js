@@ -25,10 +25,15 @@ const DIZ = {
     errore: "Errore",
     riprova: "Riprova",
     mi_pace: "Mi piace", toglie_pace: "Togli dai mi piace",
-    aggiunto: "Aggiunto a Piaciuta", tolto: "Toglieto da Piaciuta",
+    aggiunto: "Aggiunto a Piaciuta", tolto: "Tolto da Piaciuta",
     salvato: "✓ Salvato", salva: "+ Salva in libreria",
     in_rip: "In riproduzione",
     timer_off: "Nessun timer attivo", timer_on: "Spegnimento tra ~",
+    timer_scaduto: "Timer scaduto: musica fermata.",
+    loop_nessuno: "Loop disattivato: clicca per far ripartire la coda",
+    loop_coda: "Loop della coda: a fine lista ricomincia dal primo brano",
+    loop_uno: "Loop del brano: a fine brano riparte da capo",
+    mescola_on: "Mescola attiva", mescola_off: "Mescola spenta",
     min: " min", brani: "brani", brano: "brano",
     coda_svuotata: "Coda svuotata", non_dispo: "Stream non disponibile",
     cerca_prima: "Prima scrivi qualcosa da cercare.",
@@ -57,6 +62,11 @@ const DIZ = {
     salvato: "✓ Saved", salva: "+ Save to library",
     in_rip: "Now playing",
     timer_off: "No sleep timer", timer_on: "Stopping in ~",
+    timer_scaduto: "Sleep timer ended: music paused.",
+    loop_nessuno: "Loop off: click to repeat the queue",
+    loop_coda: "Queue loop: restarts from the first track",
+    loop_uno: "Track loop: repeats the current track",
+    mescola_on: "Shuffle on", mescola_off: "Shuffle off",
     min: " min", brani: "tracks", brano: "track",
     coda_svuotata: "Queue cleared", non_dispo: "Stream unavailable",
     cerca_prima: "Type something to search first.",
@@ -588,8 +598,8 @@ async function vistaDettaglio(browseId) {
     const btnSalva = $("salva-libreria");
     if (btnSalva) btnSalva.onclick = () => {
       const fatto = aggiungiAllaLibreria({ browseId, title: d.title, type: d.type, thumbnail: copertina });
-      btnSalva.textContent = fatto ? tt("salvato") : tt("salvato");
-      btnSalva.classList.add("salvato");
+      btnSalva.textContent = fatto ? tt("salvato") : tt("salva");
+      btnSalva.classList.toggle("salvato", Boolean(fatto));
       if (fatto) notifica(tt("salvato"));
     };
     const btnPlay = $("riproduci-tutto");
@@ -669,9 +679,24 @@ function suona(indice) {
   });
   aggiornaPlayer(b);
   arricchisci(b);
+  precaricaProssimo();
   salvaCronologia(b);
   disegnaCoda();
   segnaInRiproduzione();
+}
+
+const _prefetched = new Set();
+function precaricaProssimo() {
+  if (!stato.coda.length || stato.mescola || stato.loop === "uno") return;
+  const prox = stato.indice + 1 < stato.coda.length
+    ? stato.indice + 1
+    : (stato.loop === "coda" ? 0 : -1);
+  if (prox < 0 || prox === stato.indice) return;
+  const vid = stato.coda[prox] && stato.coda[prox].videoId;
+  if (!vid || _prefetched.has(vid)) return;
+  _prefetched.add(vid);
+  if (_prefetched.size > 64) _prefetched.clear();
+  fetch(`/api/track/${encodeURIComponent(vid)}`, { credentials: "same-origin" }).catch(() => {});
 }
 
 async function arricchisci(b) {
@@ -727,11 +752,9 @@ function precedente() {
 
 /* ------------------------------------------------------- loop e mescola */
 const MODI_LOOP = ["nessuno", "coda", "uno"];
-const TESTI_LOOP = {
-  nessuno: "Loop disattivato: clicca per far ripartire la coda",
-  coda: "Loop della coda: a fine lista ricomincia dal primo brano",
-  uno: "Loop del brano: a fine brano riparte da capo",
-};
+function testoLoop(modo) {
+  return tt("loop_" + modo);
+}
 
 function loopSalvato() {
   const salvato = leggi("freesic.loop", "nessuno");
@@ -748,15 +771,15 @@ function disegnaLoop() {
   /* etichetta di testo non visibile: la leggono gli screen reader e i test */
   const etichetta = b.querySelector(".solo-testo");
   if (etichetta) etichetta.textContent = { nessuno: "↻", coda: "∞", uno: "↺" }[stato.loop];
-  b.title = TESTI_LOOP[stato.loop];
-  b.setAttribute("aria-label", TESTI_LOOP[stato.loop]);
+  b.title = testoLoop(stato.loop);
+  b.setAttribute("aria-label", testoLoop(stato.loop));
 }
 
 function cambiaLoop() {
   stato.loop = MODI_LOOP[(MODI_LOOP.indexOf(stato.loop) + 1) % MODI_LOOP.length];
   scrivi("freesic.loop", stato.loop);
   disegnaLoop();
-  notifica(TESTI_LOOP[stato.loop]);
+  notifica(testoLoop(stato.loop));
 }
 
 function aFineBrano() {
@@ -777,14 +800,14 @@ function disegnaMescola() {
   const b = $("mescola");
   if (!b) return;
   b.classList.toggle("attivo", stato.mescola);
-  b.title = stato.mescola ? "Mescola attiva" : "Mescola la coda";
+  b.title = stato.mescola ? tt("mescola_on") : tt("mescola_off");
 }
 
 function alternaMescola() {
   stato.mescola = !stato.mescola;
   scrivi("freesic.mescola", stato.mescola ? "1" : "0");
   disegnaMescola();
-  notifica(stato.mescola ? "Mescola attiva" : "Mescola spenta");
+  notifica(stato.mescola ? tt("mescola_on") : tt("mescola_off"));
 }
 
 /* ------------------------------------------------------------ player UI */
@@ -817,6 +840,9 @@ function aggiornaPlayer(b) {
   }
   const ttEl = $("tempo-totale");
   if (ttEl) ttEl.textContent = tempo(b.duration || 0);
+  if (b.title) {
+    document.title = b.artist ? `${b.title} · ${b.artist} — FreeSic` : `${b.title} — FreeSic`;
+  }
   const cuore = $("btn-piace-player");
   if (cuore) { cuore.dataset.piace = b.videoId || ""; cuore.classList.remove("nascosto"); }
   aggiornaCuori();
@@ -970,7 +996,7 @@ function impostaTimer(ms) {
     stato.timer = null;
     stato.timerFine = 0;
     aggiornaStatoTimer();
-    notifica("Timer scaduto: musica fermata.");
+    notifica(tt("timer_scaduto"));
   }, ms);
   aggiornaStatoTimer();
   notifica(`${tt("timer_on")}${Math.round(ms / 60000)}${tt("min")}`);
@@ -1268,8 +1294,25 @@ document.addEventListener("keydown", (e) => {
     audio.currentTime = Math.max(0, audio.currentTime - 5);
     return;
   }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    stato.muto = false;
+    stato.volume = Math.min(100, stato.volume + 5);
+    scrivi("freesic.volume", String(stato.volume));
+    aggiornaVolume();
+    return;
+  }
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    stato.volume = Math.max(0, stato.volume - 5);
+    stato.muto = stato.volume === 0;
+    scrivi("freesic.volume", String(stato.volume));
+    aggiornaVolume();
+    return;
+  }
   if (e.key === "m" || e.key === "M") alternaVolume();
   if (e.key === "l" || e.key === "L") cambiaLoop();
+  if (e.key === "s" || e.key === "S") alternaMescola();
   if (e.key === "q" || e.key === "Q") alternaCoda();
 });
 

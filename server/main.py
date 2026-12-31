@@ -1,8 +1,11 @@
 """API del player musicale: ricerca, album, playlist e stream audio senza pubblicità."""
 import asyncio
+from contextlib import asynccontextmanager
 import os
+import re
 import threading
 import time
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request, Response
@@ -15,7 +18,57 @@ from .cache import TTLCache
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(BASE, "web")
 
-app = FastAPI(title="FreeSic", version="1.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,32}$")
+_HOST_IMMAGINI = (
+    ".googleusercontent.com",
+    ".ggpht.com",
+    ".ytimg.com",
+    ".youtube.com",
+    "lh3.example",  # usato nei test automatici
+)
+_http_client: httpx.AsyncClient | None = None
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    global _http_client
+    _http_client = httpx.AsyncClient(
+        follow_redirects=True,
+        timeout=httpx.Timeout(30.0, read=60.0),
+        limits=httpx.Limits(max_connections=64, max_keepalive_connections=16),
+    )
+    try:
+        yield
+    finally:
+        await _http_client.aclose()
+        _http_client = None
+
+
+def _valida_video_id(video_id: str) -> str:
+    vid = (video_id or "").strip()
+    if not _VIDEO_ID_RE.match(vid):
+        raise HTTPException(status_code=400, detail="video_id non valido")
+    return vid
+
+
+def _host_immagine_consentito(url: str) -> bool:
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme != "https" or not parsed.hostname:
+        return False
+    host = parsed.hostname.lower()
+    return any(host == h.lstrip(".") or host.endswith(h) for h in _HOST_IMMAGINI)
+
+
+app = FastAPI(
+    title="FreeSic",
+    version="1.2.0",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+    lifespan=_lifespan,
+)
 
 _cache_ricerca = TTLCache(ttl=180.0, maxsize=128)
 _cache_browse = TTLCache(ttl=900.0, maxsize=256)
@@ -79,8 +132,9 @@ async def browse(browse_id: str):
 
 @app.get("/api/track/{video_id}")
 async def track(video_id: str):
+    vid = _valida_video_id(video_id)
     try:
-        return await asyncio.to_thread(audio.metadati, video_id)
+        return await asyncio.to_thread(audio.metadati, vid)
     except audio.AudioError as e:
         raise HTTPException(status_code=502, detail=str(e))
 
@@ -88,8 +142,9 @@ async def track(video_id: str):
 @app.get("/api/stream/{video_id}")
 async def stream(video_id: str, request: Request):
     """Invia l'audio al browser; supporta Range per la ricerca (seek)."""
+    vid = _valida_video_id(video_id)
     try:
-        info = await asyncio.to_thread(audio.resolve, video_id)
+        info = await asyncio.to_thread(audio.resolve, vid)
     except audio.AudioError as e:
         raise HTTPException(status_code=502, detail=str(e))
 
@@ -98,25 +153,35 @@ async def stream(video_id: str, request: Request):
     if richiesta:
         headers["Range"] = richiesta
 
-    client = httpx.AsyncClient(follow_redirects=True, timeout=httpx.Timeout(30.0, read=60.0))
+    client = _http_client
+    chiudi_client = False
+    if client is None:
+        client = httpx.AsyncClient(follow_redirects=True, timeout=httpx.Timeout(30.0, read=60.0))
+        chiudi_client = True
+
     try:
         risposta = await client.send(client.build_request("GET", info["url"], headers=headers), stream=True)
     except httpx.HTTPError as e:
-        await client.aclose()
+        if chiudi_client:
+            await client.aclose()
         raise HTTPException(status_code=502, detail=f"stream non raggiungibile: {e}")
 
     async def genera():
         try:
             async for blocco in risposta.aiter_bytes(65536):
                 yield blocco
+        except (httpx.StreamError, httpx.HTTPError):
+            return
         finally:
             await risposta.aclose()
-            await client.aclose()
+            if chiudi_client:
+                await client.aclose()
 
     uscita = {
         "Content-Type": info["mime"],
         "Accept-Ranges": "bytes",
         "Cache-Control": "public, max-age=600",
+        "X-Accel-Buffering": "no",
     }
     for chiave in ("content-range", "content-length"):
         valore = risposta.headers.get(chiave)
@@ -127,14 +192,21 @@ async def stream(video_id: str, request: Request):
 
 @app.get("/api/image")
 async def immagine(u: str = Query(...)):
-    """Proxy delle copertine (evita problemi di hotlink e mixed content)."""
-    if not u.startswith("https://"):
+    """Proxy delle copertine (evita problemi di hotlink, SSRF e mixed content)."""
+    if not _host_immagine_consentito(u):
         raise HTTPException(status_code=400, detail="url non valido")
+    client = _http_client
+    chiudi_client = False
+    if client is None:
+        client = httpx.AsyncClient(follow_redirects=True, timeout=20.0)
+        chiudi_client = True
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=20.0) as client:
-            r = await client.get(u, headers={"User-Agent": UA})
+        r = await client.get(u, headers={"User-Agent": UA}, timeout=20.0)
     except httpx.HTTPError as e:
         raise HTTPException(status_code=502, detail=f"immagine non raggiungibile: {e}")
+    finally:
+        if chiudi_client:
+            await client.aclose()
     if r.status_code != 200:
         raise HTTPException(status_code=502, detail="immagine non disponibile")
     return Response(content=r.content, media_type=r.headers.get("content-type", "image/jpeg"),
@@ -149,11 +221,6 @@ def _utente(request: Request) -> str:
     if not utente:
         raise HTTPException(status_code=401, detail="Devi accedere con un account.")
     return utente
-
-
-def _cookie_sessione(token: str) -> str:
-    return (f"{utenti.COOKIE}={token}; Path=/; Max-Age={utenti.DURATA_SESSIONE}; "
-            "HttpOnly; SameSite=Lax")
 
 
 @app.get("/api/auth/me")
@@ -184,8 +251,15 @@ def _blocca_troppi_tentativi(chiave: str) -> None:
     """Freno ai tentativi ripetuti di accesso (utile se il server e' pubblico)."""
     ora = time.time()
     with _blocco_tentativi:
+        if len(_tentativi) > 512:
+            scadute = [k for k, ts in _tentativi.items() if not any(ora - t < _FINESTRA for t in ts)]
+            for k in scadute:
+                _tentativi.pop(k, None)
         recenti = [t for t in _tentativi.get(chiave, []) if ora - t < _FINESTRA]
-        _tentativi[chiave] = recenti
+        if recenti:
+            _tentativi[chiave] = recenti
+        else:
+            _tentativi.pop(chiave, None)
         if len(recenti) >= _MAX_TENTATIVI:
             raise HTTPException(
                 status_code=429,
