@@ -1700,3 +1700,306 @@ input[type=range]:hover::-webkit-slider-runnable-track {
   border-radius: 22px;
   box-shadow: var(--ombra), inset 0 1px 0 rgba(255, 255, 255, .14);
 }
+
+/* =========================================================================
+   17. Selettore Stili (8 temi Liquid Glass) & polish 10x
+   ========================================================================= */
+
+/* Alone ambiente animato dietro al vetro */
+body::after {
+  content: "";
+  position: fixed;
+  inset: auto -18vw -22vh auto;
+  width: 58vw;
+  height: 55vh;
+  background: radial-gradient(circle at 50% 50%, var(--accent-morbido), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(42px);
+  opacity: .72;
+  animation: respiro 14s ease-in-out infinite alternate;
+}
+
+@keyframes respiro {
+  0% { transform: translate(0, 0) scale(1); opacity: .55; }
+  100% { transform: translate(-4vw, -3vh) scale(1.12); opacity: .82; }
+}
+
+/* Pulsante stile rapido sulla barra alta (mobile & desktop) */
+.btn-stile-barra {
+  flex: none;
+  color: var(--accent);
+  background: var(--accent-morbido);
+  border: 1px solid rgba(255, 255, 255, .10);
+}
+.btn-stile-barra:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Modale Stili */
+.modale-stile-box {
+  max-width: 560px;
+}
+
+.griglia-stili {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 480px) {
+  .griglia-stili { grid-template-columns: 1fr; }
+}
+
+.stile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--sopra);
+  border: 1px solid var(--bordo);
+  text-align: left;
+  transition: transform .22s var(--ez), border-color .22s, background .22s, box-shadow .22s;
+}
+
+.stile-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--bordo2);
+  background: var(--pannello2);
+}
+
+.stile-card.attivo {
+  border-color: var(--accent);
+  background: var(--accent-morbido);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.stile-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .30);
+}
+
+.stile-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stile-meta strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--testo);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stile-meta small {
+  font-size: 11px;
+  color: var(--grigio);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stile-check {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .2s, transform .25s var(--ez);
+}
+.stile-check .ico { width: 13px; height: 13px; stroke-width: 3; }
+.stile-card.attivo .stile-check { opacity: 1; transform: scale(1); }
+
+/* Polish micro-animazioni sulle card & pulsanti */
+.card .miniatura {
+  transition: transform .35s var(--ez);
+}
+.card:hover .miniatura {
+  transform: translateY(-2px);
+}
+.player-info {
+  cursor: default;
+}
+
+/* ---------- 8 Stili selezionabili ---------- */
+
+/* 1. Apple Music (già default) */
+
+/* 2. Spotify */
+:root[data-stile="spotify"] {
+  --sfondo: #121212;
+  --sfondo2: rgba(18, 18, 18, .86);
+  --pannello: rgba(24, 24, 24, .90);
+  --pannello2: rgba(40, 40, 40, .92);
+  --accent: #1db954;
+  --accent2: #1ed760;
+  --accent-morbido: rgba(29, 185, 84, .16);
+  --grad: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+  --velo: rgba(18, 18, 18, .82);
+}
+:root[data-stile="spotify"][data-tema="chiaro"] {
+  --sfondo: #f6f8f6;
+  --sfondo2: rgba(246, 248, 246, .88);
+  --pannello: rgba(255, 255, 255, .92);
+  --accent: #169c46;
+  --accent-morbido: rgba(22, 156, 70, .12);
+  --velo: rgba(248, 250, 248, .86);
+}
+:root[data-stile="spotify"] .btn-rosso { border-radius: 999px; color: #000; }
+:root[data-stile="spotify"] .play { background: #1db954; color: #000; }
+
+/* 3. YouTube Music */
+:root[data-stile="ytmusic"] {
+  --sfondo: #030303;
+  --sfondo2: rgba(15, 15, 15, .86);
+  --pannello: rgba(22, 22, 22, .90);
+  --pannello2: rgba(34, 34, 34, .92);
+  --accent: #ff0000;
+  --accent2: #ff3333;
+  --accent-morbido: rgba(255, 0, 0, .15);
+  --grad: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+  --velo: rgba(12, 12, 12, .84);
+}
+:root[data-stile="ytmusic"][data-tema="chiaro"] {
+  --sfondo: #ffffff;
+  --sfondo2: rgba(249, 249, 249, .88);
+  --pannello: rgba(255, 255, 255, .94);
+  --accent: #d90000;
+  --accent-morbido: rgba(217, 0, 0, .10);
+  --velo: rgba(255, 255, 255, .86);
+}
+
+/* 4. Midnight Glass */
+:root[data-stile="midnight"] {
+  --sfondo: #050814;
+  --sfondo2: rgba(12, 18, 40, .68);
+  --pannello: rgba(16, 24, 52, .72);
+  --pannello2: rgba(28, 40, 82, .76);
+  --accent: #38bdf8;
+  --accent2: #6366f1;
+  --accent-morbido: rgba(56, 189, 248, .17);
+  --grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+  --velo: rgba(10, 16, 36, .66);
+}
+:root[data-stile="midnight"][data-tema="chiaro"] {
+  --sfondo: #eef4ff;
+  --sfondo2: rgba(238, 244, 255, .78);
+  --pannello: rgba(255, 255, 255, .82);
+  --accent: #0284c7;
+  --accent-morbido: rgba(2, 132, 199, .12);
+  --velo: rgba(242, 247, 255, .78);
+}
+
+/* 5. Rose Gold */
+:root[data-stile="rosegold"] {
+  --sfondo: #120b10;
+  --sfondo2: rgba(28, 18, 26, .74);
+  --pannello: rgba(36, 22, 32, .78);
+  --pannello2: rgba(54, 34, 48, .82);
+  --accent: #f472b6;
+  --accent2: #fb7185;
+  --accent-morbido: rgba(244, 114, 182, .16);
+  --grad: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
+  --velo: rgba(28, 16, 25, .72);
+}
+:root[data-stile="rosegold"][data-tema="chiaro"] {
+  --sfondo: #fff5f8;
+  --sfondo2: rgba(255, 245, 248, .82);
+  --pannello: rgba(255, 255, 255, .86);
+  --accent: #db2777;
+  --accent-morbido: rgba(219, 39, 119, .11);
+  --velo: rgba(255, 247, 250, .82);
+}
+
+/* 6. Emerald */
+:root[data-stile="emerald"] {
+  --sfondo: #061210;
+  --sfondo2: rgba(10, 28, 25, .74);
+  --pannello: rgba(14, 36, 32, .78);
+  --pannello2: rgba(22, 54, 48, .82);
+  --accent: #10b981;
+  --accent2: #06b6d4;
+  --accent-morbido: rgba(16, 185, 129, .17);
+  --grad: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  --velo: rgba(10, 26, 24, .72);
+}
+:root[data-stile="emerald"][data-tema="chiaro"] {
+  --sfondo: #f0fdf9;
+  --sfondo2: rgba(240, 253, 249, .82);
+  --pannello: rgba(255, 255, 255, .86);
+  --accent: #059669;
+  --accent-morbido: rgba(5, 150, 105, .11);
+  --velo: rgba(244, 255, 251, .82);
+}
+
+/* 7. Sunset */
+:root[data-stile="sunset"] {
+  --sfondo: #130a08;
+  --sfondo2: rgba(30, 16, 14, .74);
+  --pannello: rgba(40, 22, 18, .78);
+  --pannello2: rgba(58, 32, 26, .82);
+  --accent: #fb923c;
+  --accent2: #f43f5e;
+  --accent-morbido: rgba(251, 146, 60, .17);
+  --grad: linear-gradient(135deg, #fb923c 0%, #f43f5e 100%);
+  --velo: rgba(28, 15, 12, .72);
+}
+:root[data-stile="sunset"][data-tema="chiaro"] {
+  --sfondo: #fff7ed;
+  --sfondo2: rgba(255, 247, 237, .82);
+  --pannello: rgba(255, 255, 255, .86);
+  --accent: #ea580c;
+  --accent-morbido: rgba(234, 88, 12, .11);
+  --velo: rgba(255, 250, 242, .82);
+}
+
+/* 8. Monochrome */
+:root[data-stile="mono"] {
+  --sfondo: #09090b;
+  --sfondo2: rgba(18, 18, 22, .78);
+  --pannello: rgba(24, 24, 27, .82);
+  --pannello2: rgba(39, 39, 42, .86);
+  --accent: #f4f4f5;
+  --accent2: #a1a1aa;
+  --accent-morbido: rgba(244, 244, 245, .14);
+  --grad: linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%);
+  --velo: rgba(16, 16, 18, .76);
+}
+:root[data-stile="mono"] .logo,
+:root[data-stile="mono"] .btn-rosso,
+:root[data-stile="mono"] .stile-check,
+:root[data-stile="mono"] .chip.attivo,
+:root[data-stile="mono"] .btn-stile-barra:hover {
+  color: #09090b;
+}
+:root[data-stile="mono"][data-tema="chiaro"] {
+  --sfondo: #fafafa;
+  --sfondo2: rgba(250, 250, 250, .86);
+  --pannello: rgba(255, 255, 255, .90);
+  --accent: #18181b;
+  --accent2: #52525b;
+  --accent-morbido: rgba(24, 24, 27, .10);
+  --grad: linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+  --velo: rgba(252, 252, 252, .86);
+}
+:root[data-stile="mono"][data-tema="chiaro"] .logo,
+:root[data-stile="mono"][data-tema="chiaro"] .btn-rosso,
+:root[data-stile="mono"][data-tema="chiaro"] .stile-check,
+:root[data-stile="mono"][data-tema="chiaro"] .chip.attivo,
+:root[data-stile="mono"][data-tema="chiaro"] .btn-stile-barra:hover {
+  color: #fafafa;
+}

@@ -37,6 +37,9 @@ const DIZ = {
     min: " min", brani: "brani", brano: "brano",
     coda_svuotata: "Coda svuotata", non_dispo: "Stream non disponibile",
     cerca_prima: "Prima scrivi qualcosa da cercare.",
+    stile_titolo: "Scegli il tuo stile",
+    stile_desc: "Cambia istantaneamente l'aspetto di FreeSic. Si combina con il tema chiaro e scuro.",
+    stile_applicato: "Stile attivato: ",
   },
   en: {
     home: "Home", cerca: "Search", piaciuta: "Liked", coda: "Queue",
@@ -70,6 +73,9 @@ const DIZ = {
     min: " min", brani: "tracks", brano: "track",
     coda_svuotata: "Queue cleared", non_dispo: "Stream unavailable",
     cerca_prima: "Type something to search first.",
+    stile_titolo: "Choose your style",
+    stile_desc: "Instantly change how FreeSic looks. Works in both dark and light mode.",
+    stile_applicato: "Style applied: ",
   },
 };
 
@@ -1392,8 +1398,70 @@ if ($("lingua")) {
   });
 }
 
+/* -------------------------------------------------------------- stile */
+const STILI = [
+  { id: "apple", nome: "Apple Music", sub: "Liquid Glass · #fa2d48", c1: "#fa2d48", c2: "#1c1c1e", bg: "#000000" },
+  { id: "spotify", nome: "Spotify", sub: "Vibrant Green · #1db954", c1: "#1db954", c2: "#181818", bg: "#121212" },
+  { id: "ytmusic", nome: "YouTube Music", sub: "Classic Red · #ff0000", c1: "#ff0000", c2: "#141414", bg: "#030303" },
+  { id: "midnight", nome: "Midnight Glass", sub: "Cyan & Indigo · #38bdf8", c1: "#38bdf8", c2: "#6366f1", bg: "#060918" },
+  { id: "rosegold", nome: "Rose Gold", sub: "Warm Rose · #f472b6", c1: "#f472b6", c2: "#fb7185", bg: "#140d12" },
+  { id: "emerald", nome: "Emerald", sub: "Deep Forest · #10b981", c1: "#10b981", c2: "#06b6d4", bg: "#071311" },
+  { id: "sunset", nome: "Sunset", sub: "Amber Coral · #fb923c", c1: "#fb923c", c2: "#f43f5e", bg: "#130b0a" },
+  { id: "mono", nome: "Monochrome", sub: "Pure B&W Minimal", c1: "#f5f5f7", c2: "#52525b", bg: "#09090b" },
+];
+
+function stileSalvato() {
+  const s = leggi("freesic.stile", "apple");
+  return STILI.some((x) => x.id === s) ? s : "apple";
+}
+
+function disegnaGrigliaStili() {
+  const g = $("griglia-stili");
+  if (!g) return;
+  const attivo = document.documentElement.dataset.stile || "apple";
+  g.innerHTML = STILI.map((s) => `
+    <button type="button" class="stile-card ${s.id === attivo ? "attivo" : ""}" data-stile-id="${s.id}">
+      <span class="stile-swatch" style="background:linear-gradient(135deg, ${s.c1} 0%, ${s.c2} 55%, ${s.bg} 100%);"></span>
+      <span class="stile-meta">
+        <strong>${esc(s.nome)}</strong>
+        <small>${esc(s.sub)}</small>
+      </span>
+      <span class="stile-check">${icona("check")}</span>
+    </button>
+  `).join("");
+}
+
+function applicaStile(id, silenzioso) {
+  const trovato = STILI.find((x) => x.id === id) || STILI[0];
+  document.documentElement.dataset.stile = trovato.id;
+  scrivi("freesic.stile", trovato.id);
+  disegnaGrigliaStili();
+  if (!silenzioso) notifica(tt("stile_applicato") + trovato.nome);
+}
+
+function apriStili() {
+  const m = $("modale-stile");
+  if (!m) return;
+  const t = $("titolo-stile");
+  const d = $("stile-desc");
+  if (t) t.textContent = tt("stile_titolo");
+  if (d) d.textContent = tt("stile_desc");
+  disegnaGrigliaStili();
+  m.classList.remove("nascosto");
+  requestAnimationFrame(() => m.classList.add("aperto"));
+}
+
+if ($("btn-stile")) $("btn-stile").addEventListener("click", apriStili);
+if ($("btn-stile-barra")) $("btn-stile-barra").addEventListener("click", apriStili);
+if ($("chiudi-stile")) $("chiudi-stile").addEventListener("click", () => chiudiModale($("modale-stile")));
+document.addEventListener("click", (e) => {
+  const sc = e.target.closest("[data-stile-id]");
+  if (sc) applicaStile(sc.dataset.stileId, false);
+});
+
 /* ------------------------------------------------------------------ avvio */
 applicaTema(temaPreferito());
+applicaStile(stileSalvato(), true);
 stato.loop = loopSalvato();
 stato.mescola = leggi("freesic.mescola", "0") === "1";
 stato.volume = Math.max(0, Math.min(100, Number(leggi("freesic.volume", "100")) || 100));
