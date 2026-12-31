@@ -21,7 +21,7 @@ _OPZIONI = {
     "skip_download": True,
     "socket_timeout": 15,
     "retries": 2,
-    "format": "bestaudio[ext=m4a]/bestaudio/best",
+    "format": "bestaudio[ext=webm]/bestaudio/best",
     "http_headers": {"User-Agent": UA},
 }
 

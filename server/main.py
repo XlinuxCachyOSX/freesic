@@ -153,7 +153,7 @@ async def stream(video_id: str, request: Request):
 
     risposta = None
     info = None
-    formati = (None, None, "bestaudio[ext=webm]/bestaudio/best")
+    formati = (None, None, "bestaudio[ext=m4a]/bestaudio/best")
     for tentativo, formato in enumerate(formati):
         try:
             if formato:
