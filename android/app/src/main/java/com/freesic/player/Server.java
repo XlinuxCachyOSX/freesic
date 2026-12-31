@@ -106,7 +106,7 @@ public final class Server extends NanoHTTPD {
             return json(Response.Status.OK, new JSONObject()
                     .put("ok", true)
                     .put("servizio", "FreeSic Android")
-                    .put("versione", "1.2.0"));
+                    .put("versione", "1.3.2"));
         }
         if (uri.equals("/api/home")) {
             return json(Response.Status.OK, Api.home());
@@ -193,6 +193,8 @@ public final class Server extends NanoHTTPD {
         final String[] stream = Api.stream(videoId);
         final HttpURLConnection conn = (HttpURLConnection) new URL(stream[0]).openConnection();
         conn.setRequestProperty("User-Agent", UA);
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(30000);
         final String range = sessione.getHeaders().get("range");
         if (range != null) conn.setRequestProperty("Range", range);
         final int codice = conn.getResponseCode();
@@ -215,8 +217,20 @@ public final class Server extends NanoHTTPD {
     // ------------------------------------------------------------------
     // Copertine (evita problemi di referer)
     // ------------------------------------------------------------------
+    private static boolean hostImmagineConsentito(final String indirizzo) {
+        try {
+            final URL u = new URL(indirizzo);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+            final String h = u.getHost().toLowerCase();
+            return h.endsWith(".googleusercontent.com") || h.endsWith(".ggpht.com")
+                    || h.endsWith(".ytimg.com") || h.endsWith(".youtube.com");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private Response immagine(final String indirizzo) throws IOException {
-        if (!indirizzo.startsWith("https://") && !indirizzo.startsWith("http://")) {
+        if (!hostImmagineConsentito(indirizzo)) {
             return testo(Response.Status.BAD_REQUEST, "indirizzo non valido");
         }
         final HttpURLConnection conn = (HttpURLConnection) new URL(indirizzo).openConnection();

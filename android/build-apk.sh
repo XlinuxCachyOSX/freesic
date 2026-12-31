@@ -51,8 +51,7 @@ echo "sdk.dir=$SDK" > local.properties
 echo "== build =="
 "$GRADLE" --no-daemon assembleRelease assembleDebug
 
-VERSIONE=$(sed -nE 's/.*versionName "([^"]+)".*/\1/p' app/build.gradle | head -1)
-cp app/build/outputs/apk/release/app-release.apk "$PROGETTO/../FreeSic-$VERSIONE.apk"
+cp app/build/outputs/apk/release/app-release.apk "$PROGETTO/../FreeSic.apk"
 cp app/build/outputs/apk/debug/app-debug.apk "$PROGETTO/../FreeSic-debug.apk"
 
 echo ""
